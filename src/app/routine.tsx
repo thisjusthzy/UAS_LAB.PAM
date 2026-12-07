@@ -20,7 +20,7 @@ import { RoutineItem, useRoutine } from '@/store/routine-store';
 import { NightSkyBackground } from '@/components/nightly/NightSkyBackground';
 import { MoonSmall } from '@/components/nightly/MoonIllustration';
 import {
-  ArrowLeftIcon, CheckIcon, EditIcon,
+  ArrowLeftIcon, CheckIcon, EditIcon, 
   PlusIcon, TrashIcon, SparkleIcon,
 } from '@/components/nightly/NightlyIcons';
 
@@ -172,8 +172,7 @@ function RoutineCard({ item }: { item: RoutineItem }) {
 
 // ── Routine Screen ────────────────────────────────────────────────────
 export default function RoutineScreen() {
-  const { items } = useRoutine();
-  const { addItem } = useRoutine();
+  const { items, addItem, resetDaily } = useRoutine();
   const [addModal, setAddModal] = useState(false);
 
   const completed = items.filter(i => i.completed).length;
@@ -186,6 +185,29 @@ export default function RoutineScreen() {
     if (pct >= 60)        return "You're doing great! Keep going.";
     if (pct >= 30)        return "Good progress! One step at a time.";
     return "Let's start your night routine!";
+  };
+
+  const handleResetChecklist = () => {
+    if (completed === 0) return;
+
+    if (Platform.OS === 'web') {
+      const confirmed =
+        typeof window !== 'undefined' &&
+        window.confirm('Reset Checklist\nUncheck all completed activities for tonight?');
+      if (confirmed) {
+        resetDaily();
+      }
+      return;
+    }
+
+    Alert.alert(
+      'Reset Checklist',
+      'Uncheck all completed activities for tonight?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Reset', style: 'destructive', onPress: () => resetDaily() },
+      ]
+    );
   };
 
   return (
@@ -202,7 +224,18 @@ export default function RoutineScreen() {
             <ArrowLeftIcon size={19} color={C.textSoft} />
           </TouchableOpacity>
           <Text style={s.headerTitle}>Night Routine</Text>
-          <View style={s.backBtn} />
+          <TouchableOpacity
+            style={[s.backBtn, completed === 0 && s.resetBtnDisabled]}
+            onPress={handleResetChecklist}
+            activeOpacity={0.7}
+            disabled={completed === 0}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <TrashIcon
+              size={17}
+              color={completed > 0 ? C.lavenderSoft : C.textDim}
+            />
+          </TouchableOpacity>
         </View>
 
         {/* ── Motivation Banner ── */}
@@ -305,6 +338,9 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(185,138,245,0.18)',
     ...shadow.cardSm,
+  },
+  resetBtnDisabled: {
+    opacity: 0.45,
   },
   headerTitle: {
     color: C.textPrimary,
@@ -588,4 +624,3 @@ const ms = StyleSheet.create({
   },
   saveText: { color: '#fff', fontSize: F.base, fontWeight: '800' },
 });
-
