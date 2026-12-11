@@ -1,5 +1,18 @@
 // Routine Screen — Cozy Dreamscape Redesign
-import React, { useState } from 'react';
+import { MoonSmall } from "@/components/nightly/MoonIllustration";
+import {
+  ArrowLeftIcon,
+  CheckIcon,
+  EditIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@/components/nightly/NightlyIcons";
+import { NightSkyBackground } from "@/components/nightly/NightSkyBackground";
+import { C, F, R, S, shadow } from "@/constants/nightly-theme";
+import { RoutineItem, useRoutine } from "@/store/routine-store";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import React, { useState } from "react";
 import {
   Alert,
   FlatList,
@@ -11,18 +24,8 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { C, F, R, S, shadow } from '@/constants/nightly-theme';
-import { RoutineItem, useRoutine } from '@/store/routine-store';
-import { NightSkyBackground } from '@/components/nightly/NightSkyBackground';
-import { MoonSmall } from '@/components/nightly/MoonIllustration';
-import {
-  ArrowLeftIcon, CheckIcon, EditIcon,
-  PlusIcon, TrashIcon, SparkleIcon,
-} from '@/components/nightly/NightlyIcons';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 // ── Edit/Add Bottom Sheet Modal ──────────────────────────────────────
 interface EditModalProps {
@@ -33,26 +36,43 @@ interface EditModalProps {
   title: string;
 }
 
-function EditModal({ visible, initialValue = '', onSave, onCancel, title }: EditModalProps) {
+function EditModal({
+  visible,
+  initialValue = "",
+  onSave,
+  onCancel,
+  title,
+}: EditModalProps) {
   const [value, setValue] = useState(initialValue);
 
-  React.useEffect(() => { setValue(initialValue); }, [initialValue, visible]);
+  React.useEffect(() => {
+    setValue(initialValue);
+  }, [initialValue, visible]);
 
   const handleSave = () => {
     if (!value.trim()) {
-      Alert.alert('Empty field', 'Please enter an activity name.');
+      Alert.alert("Empty field", "Please enter an activity name.");
       return;
     }
     onSave(value.trim());
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onCancel}
+    >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={ms.overlay}
       >
-        <TouchableOpacity style={ms.scrim} onPress={onCancel} activeOpacity={1} />
+        <TouchableOpacity
+          style={ms.scrim}
+          onPress={onCancel}
+          activeOpacity={1}
+        />
         <View style={ms.sheet}>
           {/* Top highlight */}
           <View style={ms.sheetHighlight} />
@@ -77,13 +97,21 @@ function EditModal({ visible, initialValue = '', onSave, onCancel, title }: Edit
           />
 
           <View style={ms.actions}>
-            <TouchableOpacity style={ms.cancelBtn} onPress={onCancel} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={ms.cancelBtn}
+              onPress={onCancel}
+              activeOpacity={0.7}
+            >
               <Text style={ms.cancelText}>Cancel</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={ms.saveWrap} onPress={handleSave} activeOpacity={0.88}>
+            <TouchableOpacity
+              style={ms.saveWrap}
+              onPress={handleSave}
+              activeOpacity={0.88}
+            >
               <LinearGradient
-                colors={['#C4A2FF', '#9B6BE8', '#7C3FD6']}
+                colors={["#C4A2FF", "#9B6BE8", "#7C3FD6"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={ms.saveBtn}
@@ -104,14 +132,23 @@ function RoutineCard({ item }: { item: RoutineItem }) {
   const [editModal, setEditModal] = useState(false);
 
   const handleDelete = () => {
-    Alert.alert(
-      'Remove Activity',
-      `Remove "${item.title}" from your routine?`,
-      [
-        { text: 'Keep it', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => deleteItem(item.id) },
-      ]
-    );
+    if (Platform.OS === "web") {
+      const confirmed = window.confirm(`Hapus aktivitas "${item.title}"?`);
+      if (confirmed) deleteItem(item.id);
+    } else {
+      Alert.alert(
+        "Remove Activity",
+        `Remove "${item.title}" from your routine?`,
+        [
+          { text: "Keep it", style: "cancel" },
+          {
+            text: "Remove",
+            style: "destructive",
+            onPress: () => deleteItem(item.id),
+          },
+        ],
+      );
+    }
   };
 
   return (
@@ -127,7 +164,9 @@ function RoutineCard({ item }: { item: RoutineItem }) {
           activeOpacity={0.7}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
-          {item.completed && <CheckIcon size={13} color="#fff" strokeWidth={2.8} />}
+          {item.completed && (
+            <CheckIcon size={13} color="#fff" strokeWidth={2.8} />
+          )}
         </TouchableOpacity>
 
         {/* Title */}
@@ -163,7 +202,10 @@ function RoutineCard({ item }: { item: RoutineItem }) {
         visible={editModal}
         initialValue={item.title}
         title="Edit Activity"
-        onSave={(v) => { editItem(item.id, v); setEditModal(false); }}
+        onSave={(v) => {
+          editItem(item.id, v);
+          setEditModal(false);
+        }}
         onCancel={() => setEditModal(false)}
       />
     </>
@@ -176,22 +218,21 @@ export default function RoutineScreen() {
   const { addItem } = useRoutine();
   const [addModal, setAddModal] = useState(false);
 
-  const completed = items.filter(i => i.completed).length;
+  const completed = items.filter((i) => i.completed).length;
   const total = items.length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   const getMotivation = () => {
-    if (total === 0)      return "Add your first activity below!";
-    if (pct === 100)      return "You've completed everything. Amazing!";
-    if (pct >= 60)        return "You're doing great! Keep going.";
-    if (pct >= 30)        return "Good progress! One step at a time.";
+    if (total === 0) return "Add your first activity below!";
+    if (pct === 100) return "You've completed everything. Amazing!";
+    if (pct >= 60) return "You're doing great! Keep going.";
+    if (pct >= 30) return "Good progress! One step at a time.";
     return "Let's start your night routine!";
   };
 
   return (
     <NightSkyBackground>
-      <SafeAreaView style={s.safe} edges={['top']}>
-
+      <SafeAreaView style={s.safe} edges={["top"]}>
         {/* ── Header ── */}
         <View style={s.header}>
           <TouchableOpacity
@@ -224,13 +265,15 @@ export default function RoutineScreen() {
         <View style={s.progressWrap}>
           <View style={s.progressTrack}>
             <LinearGradient
-              colors={['#EEE4FF', '#B98AF5', '#8B5CF6']}
+              colors={["#EEE4FF", "#B98AF5", "#8B5CF6"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={[s.progressFill, { width: `${pct}%` as any }]}
             />
           </View>
-          <Text style={s.progressLabel}>{completed}/{total}</Text>
+          <Text style={s.progressLabel}>
+            {completed}/{total}
+          </Text>
         </View>
 
         {/* ── List ── */}
@@ -246,9 +289,9 @@ export default function RoutineScreen() {
               <MoonSmall size={52} />
               <Text style={s.emptyTitle}>Your routine is empty</Text>
               <Text style={s.emptySub}>
-                Tap the{' '}
-                <Text style={{ color: C.lavender, fontWeight: '700' }}>+</Text>
-                {' '}button to add your first activity.
+                Tap the{" "}
+                <Text style={{ color: C.lavender, fontWeight: "700" }}>+</Text>{" "}
+                button to add your first activity.
               </Text>
             </View>
           }
@@ -261,7 +304,7 @@ export default function RoutineScreen() {
           style={s.fabWrap}
         >
           <LinearGradient
-            colors={['#C4A2FF', '#9B6BE8', '#7C3FD6']}
+            colors={["#C4A2FF", "#9B6BE8", "#7C3FD6"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
             style={s.fab}
@@ -276,7 +319,10 @@ export default function RoutineScreen() {
         <EditModal
           visible={addModal}
           title="New Activity"
-          onSave={(v) => { addItem(v); setAddModal(false); }}
+          onSave={(v) => {
+            addItem(v);
+            setAddModal(false);
+          }}
           onCancel={() => setAddModal(false)}
         />
       </SafeAreaView>
@@ -289,9 +335,9 @@ const s = StyleSheet.create({
   safe: { flex: 1 },
 
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: S.base,
     paddingVertical: S.md,
   },
@@ -300,45 +346,45 @@ const s = StyleSheet.create({
     height: 38,
     borderRadius: R.full,
     backgroundColor: C.bgCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.18)',
+    borderColor: "rgba(185,138,245,0.18)",
     ...shadow.cardSm,
   },
   headerTitle: {
     color: C.textPrimary,
     fontSize: F.md,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: -0.3,
   },
 
   banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: S.md,
     marginHorizontal: S.base,
     marginBottom: S.md,
     backgroundColor: C.bgCard,
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.18)',
+    borderColor: "rgba(185,138,245,0.18)",
     borderRadius: R.lg,
     padding: S.base,
-    overflow: 'hidden',
+    overflow: "hidden",
     ...shadow.cardSm,
   },
   bannerHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
   bannerTitle: {
     color: C.textPrimary,
     fontSize: F.base,
-    fontWeight: '700',
+    fontWeight: "700",
     marginBottom: 2,
   },
   bannerSub: {
@@ -347,22 +393,22 @@ const s = StyleSheet.create({
     lineHeight: 17,
   },
   pctBadge: {
-    backgroundColor: 'rgba(185,138,245,0.16)',
+    backgroundColor: "rgba(185,138,245,0.16)",
     borderRadius: R.full,
     paddingHorizontal: 10,
     paddingVertical: 5,
     minWidth: 46,
-    alignItems: 'center',
+    alignItems: "center",
   },
   pctBadgeText: {
     color: C.lavenderSoft,
     fontSize: F.sm,
-    fontWeight: '800',
+    fontWeight: "800",
   },
 
   progressWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: S.md,
     marginHorizontal: S.base,
     marginBottom: S.base,
@@ -370,9 +416,9 @@ const s = StyleSheet.create({
   progressTrack: {
     flex: 1,
     height: 5,
-    backgroundColor: 'rgba(185,138,245,0.12)',
+    backgroundColor: "rgba(185,138,245,0.12)",
     borderRadius: R.full,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   progressFill: {
     height: 5,
@@ -381,9 +427,9 @@ const s = StyleSheet.create({
   progressLabel: {
     color: C.textMuted,
     fontSize: F.xs,
-    fontWeight: '700',
+    fontWeight: "700",
     minWidth: 36,
-    textAlign: 'right',
+    textAlign: "right",
   },
 
   list: {
@@ -393,7 +439,7 @@ const s = StyleSheet.create({
   },
 
   emptyState: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingTop: 72,
     gap: S.md,
     paddingHorizontal: S.xxxl,
@@ -401,18 +447,18 @@ const s = StyleSheet.create({
   emptyTitle: {
     color: C.textPrimary,
     fontSize: F.md,
-    fontWeight: '700',
+    fontWeight: "700",
     marginTop: S.md,
   },
   emptySub: {
     color: C.textMuted,
     fontSize: F.base,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 22,
   },
 
   fabWrap: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 100,
     right: S.lg,
   },
@@ -420,26 +466,26 @@ const s = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: R.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
   },
   fabHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: "rgba(255,255,255,0.22)",
   },
   fabGlow: {
-    position: 'absolute',
+    position: "absolute",
     bottom: -4,
     left: 6,
     right: 6,
     height: 20,
     borderRadius: R.full,
-    shadowColor: '#9B6BE8',
+    shadowColor: "#9B6BE8",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.65,
     shadowRadius: 14,
@@ -450,29 +496,29 @@ const s = StyleSheet.create({
 // Card styles
 const cs = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: C.bgCard,
     borderRadius: R.lg,
     paddingHorizontal: S.base,
     paddingVertical: 14,
     gap: S.md,
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.12)',
-    overflow: 'hidden',
+    borderColor: "rgba(185,138,245,0.12)",
+    overflow: "hidden",
     ...shadow.cardSm,
   },
   cardDone: {
-    backgroundColor: 'rgba(140,100,220,0.12)',
-    borderColor: 'rgba(185,138,245,0.22)',
+    backgroundColor: "rgba(140,100,220,0.12)",
+    borderColor: "rgba(185,138,245,0.22)",
   },
   cardHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: "rgba(255,255,255,0.07)",
   },
   check: {
     width: 28,
@@ -480,8 +526,8 @@ const cs = StyleSheet.create({
     borderRadius: R.full,
     borderWidth: 1.5,
     borderColor: C.textDim,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
   checkDone: {
@@ -492,21 +538,21 @@ const cs = StyleSheet.create({
     flex: 1,
     color: C.textPrimary,
     fontSize: F.base,
-    fontWeight: '500',
+    fontWeight: "500",
     lineHeight: 22,
   },
   titleDone: {
     color: C.textMuted,
-    textDecorationLine: 'line-through',
+    textDecorationLine: "line-through",
   },
-  actions: { flexDirection: 'row', gap: S.xs },
+  actions: { flexDirection: "row", gap: S.xs },
   actionBtn: {
     width: 32,
     height: 32,
     borderRadius: R.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(185,138,245,0.06)',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(185,138,245,0.06)",
   },
 });
 
@@ -514,11 +560,11 @@ const cs = StyleSheet.create({
 const ms = StyleSheet.create({
   overlay: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(8,5,20,0.75)',
+    backgroundColor: "rgba(8,5,20,0.75)",
   },
   sheet: {
     backgroundColor: C.bgMid,
@@ -527,35 +573,35 @@ const ms = StyleSheet.create({
     padding: S.xl,
     paddingTop: S.base,
     borderTopWidth: 1,
-    borderColor: 'rgba(185,138,245,0.22)',
-    overflow: 'hidden',
+    borderColor: "rgba(185,138,245,0.22)",
+    overflow: "hidden",
   },
   sheetHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(185,138,245,0.25)',
+    backgroundColor: "rgba(185,138,245,0.25)",
   },
   handle: {
     width: 36,
     height: 4,
     borderRadius: R.full,
-    backgroundColor: 'rgba(185,138,245,0.30)',
-    alignSelf: 'center',
+    backgroundColor: "rgba(185,138,245,0.30)",
+    alignSelf: "center",
     marginBottom: S.lg,
   },
   sheetHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: S.sm,
     marginBottom: S.base,
   },
   sheetTitle: {
     color: C.textPrimary,
     fontSize: F.md,
-    fontWeight: '800',
+    fontWeight: "800",
   },
   input: {
     backgroundColor: C.bgCard,
@@ -564,28 +610,27 @@ const ms = StyleSheet.create({
     paddingVertical: 14,
     color: C.textPrimary,
     fontSize: F.base,
-    fontWeight: '500',
+    fontWeight: "500",
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.22)',
+    borderColor: "rgba(185,138,245,0.22)",
     marginBottom: S.base,
   },
-  actions: { flexDirection: 'row', gap: S.md },
+  actions: { flexDirection: "row", gap: S.md },
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
     borderRadius: R.md,
     backgroundColor: C.bgCard,
-    alignItems: 'center',
+    alignItems: "center",
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.14)',
+    borderColor: "rgba(185,138,245,0.14)",
   },
-  cancelText: { color: C.textMuted, fontSize: F.base, fontWeight: '600' },
-  saveWrap: { flex: 1, borderRadius: R.md, overflow: 'hidden' },
+  cancelText: { color: C.textMuted, fontSize: F.base, fontWeight: "600" },
+  saveWrap: { flex: 1, borderRadius: R.md, overflow: "hidden" },
   saveBtn: {
     paddingVertical: 14,
-    alignItems: 'center',
+    alignItems: "center",
     borderRadius: R.md,
   },
-  saveText: { color: '#fff', fontSize: F.base, fontWeight: '800' },
+  saveText: { color: "#fff", fontSize: F.base, fontWeight: "800" },
 });
-

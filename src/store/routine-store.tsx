@@ -1,17 +1,22 @@
-// Nightly Routine Store — AsyncStorage-backed state management
-
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { supabase } from "../supabase";
 
 export interface RoutineItem {
   id: string;
   title: string;
   completed: boolean;
-  completedAt?: string; // ISO date string
+  completedAt?: string;
 }
 
 export interface DayRecord {
-  date: string; // YYYY-MM-DD
+  date: string;
   completed: number;
   total: number;
 }
@@ -19,113 +24,230 @@ export interface DayRecord {
 interface RoutineStore {
   items: RoutineItem[];
   history: DayRecord[];
-  addItem: (title: string) => void;
-  toggleItem: (id: string) => void;
-  editItem: (id: string, title: string) => void;
-  deleteItem: (id: string) => void;
-  resetDaily: () => void;
+  loading: boolean;
+  addItem: (title: string) => Promise<void>;
+  toggleItem: (id: string) => Promise<void>;
+  editItem: (id: string, title: string) => Promise<void>;
+  deleteItem: (id: string) => Promise<void>;
+  resetDaily: () => Promise<void>;
 }
 
-const STORAGE_KEY = '@nightly_routine_v2';
-const HISTORY_KEY = '@nightly_history_v2';
-
-const DEFAULT_ITEMS: RoutineItem[] = [
-  { id: '1', title: 'Mandi atau membersihkan wajah', completed: false },
-  { id: '2', title: 'Menyikat gigi', completed: false },
-  { id: '3', title: 'Merapikan kamar', completed: false },
-  { id: '4', title: 'Membaca buku', completed: false },
-  { id: '5', title: 'Menyiapkan barang untuk besok', completed: false },
+const DEFAULT_TITLES = [
+  "Mandi atau membersihkan wajah",
+  "Menyikat gigi",
+  "Merapikan kamar",
+  "Membaca buku",
+  "Menyiapkan barang untuk besok",
 ];
 
 const RoutineContext = createContext<RoutineStore | null>(null);
 
 export function RoutineProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<RoutineItem[]>(DEFAULT_ITEMS);
+  const [items, setItems] = useState<RoutineItem[]>([]);
   const [history, setHistory] = useState<DayRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const isSeedingRef = useRef(false);
 
-  // Load persisted data
+  const updateTodayHistory = useCallback((nextItems: RoutineItem[]) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const record: DayRecord = {
+      date: today,
+      completed: nextItems.filter((i) => i.completed).length,
+      total: nextItems.length,
+    };
+    setHistory((prev) => {
+      const updated = prev.filter((r) => r.date !== today).concat(record);
+      return updated.sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
+    });
+  }, []);
+
+  const fetchRoutines = useCallback(async () => {
+    setLoading(true);
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setItems([]);
+      setLoading(false);
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from("routines")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: true });
+
+    if (!error && data) {
+      if (data.length === 0 && !isSeedingRef.current) {
+        isSeedingRef.current = true;
+        // Jika user baru pertama kali login, otomatis isi 5 aktivitas default
+        const defaults = DEFAULT_TITLES.map((title) => ({
+          user_id: user.id,
+          title,
+          completed: false,
+        }));
+        const { data: inserted } = await supabase
+          .from("routines")
+          .insert(defaults)
+          .select();
+
+        if (inserted) {
+          const mapped = inserted.map((row) => ({
+            id: row.id,
+            title: row.title,
+            completed: row.completed,
+            completedAt: row.completed_at || undefined,
+          }));
+          setItems(mapped);
+          updateTodayHistory(mapped);
+        }
+      } else {
+        const mapped = data.map((row) => ({
+          id: row.id,
+          title: row.title,
+          completed: row.completed,
+          completedAt: row.completed_at || undefined,
+        }));
+        setItems(mapped);
+        updateTodayHistory(mapped);
+      }
+    }
+    setLoading(false);
+  }, [updateTodayHistory]);
+
   useEffect(() => {
-    (async () => {
-      try {
-        const [rawItems, rawHistory] = await Promise.all([
-          AsyncStorage.getItem(STORAGE_KEY),
-          AsyncStorage.getItem(HISTORY_KEY),
-        ]);
-        if (rawItems) setItems(JSON.parse(rawItems));
-        if (rawHistory) setHistory(JSON.parse(rawHistory));
-      } catch {}
-    })();
-  }, []);
+    fetchRoutines();
 
-  // Persist items whenever they change and record history
-  const persist = useCallback(async (nextItems: RoutineItem[]) => {
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(nextItems));
-      // Update today's history record
-      const today = new Date().toISOString().slice(0, 10);
-      const record: DayRecord = {
-        date: today,
-        completed: nextItems.filter(i => i.completed).length,
-        total: nextItems.length,
-      };
-      setHistory(prev => {
-        const updated = prev.filter(r => r.date !== today).concat(record);
-        const sorted = updated.sort((a, b) => a.date.localeCompare(b.date)).slice(-30);
-        AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(sorted)).catch(() => {});
-        return sorted;
+    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
+      fetchRoutines();
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [fetchRoutines]);
+
+  const addItem = useCallback(
+    async (title: string) => {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user || !title.trim()) return;
+
+      const { data, error } = await supabase
+        .from("routines")
+        .insert({ user_id: user.id, title: title.trim(), completed: false })
+        .select()
+        .single();
+
+      if (!error && data) {
+        setItems((prev) => {
+          const next = [
+            ...prev,
+            { id: data.id, title: data.title, completed: data.completed },
+          ];
+          updateTodayHistory(next);
+          return next;
+        });
+      }
+    },
+    [updateTodayHistory],
+  );
+
+  const toggleItem = useCallback(
+    async (id: string) => {
+      const target = items.find((i) => i.id === id);
+      if (!target) return;
+
+      const nextCompleted = !target.completed;
+      const nextCompletedAt = nextCompleted ? new Date().toISOString() : null;
+
+      setItems((prev) => {
+        const next = prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                completed: nextCompleted,
+                completedAt: nextCompletedAt || undefined,
+              }
+            : item,
+        );
+        updateTodayHistory(next);
+        return next;
       });
-    } catch {}
+
+      await supabase
+        .from("routines")
+        .update({ completed: nextCompleted, completed_at: nextCompletedAt })
+        .eq("id", id);
+    },
+    [items, updateTodayHistory],
+  );
+
+  const editItem = useCallback(async (id: string, title: string) => {
+    if (!title.trim()) return;
+
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, title: title.trim() } : item,
+      ),
+    );
+
+    await supabase
+      .from("routines")
+      .update({ title: title.trim() })
+      .eq("id", id);
   }, []);
 
-  const addItem = useCallback((title: string) => {
-    setItems(prev => {
-      const next: RoutineItem[] = [
-        ...prev,
-        { id: Date.now().toString(), title: title.trim(), completed: false },
-      ];
-      persist(next);
-      return next;
-    });
-  }, [persist]);
+  const deleteItem = useCallback(
+    async (id: string) => {
+      setItems((prev) => {
+        const next = prev.filter((item) => item.id !== id);
+        updateTodayHistory(next);
+        return next;
+      });
 
-  const toggleItem = useCallback((id: string) => {
-    setItems(prev => {
-      const next = prev.map(item =>
-        item.id === id
-          ? { ...item, completed: !item.completed, completedAt: !item.completed ? new Date().toISOString() : undefined }
-          : item
-      );
-      persist(next);
-      return next;
-    });
-  }, [persist]);
+      await supabase.from("routines").delete().eq("id", id);
+    },
+    [updateTodayHistory],
+  );
 
-  const editItem = useCallback((id: string, title: string) => {
-    setItems(prev => {
-      const next = prev.map(item => item.id === id ? { ...item, title: title.trim() } : item);
-      persist(next);
-      return next;
-    });
-  }, [persist]);
+  const resetDaily = useCallback(async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return;
 
-  const deleteItem = useCallback((id: string) => {
-    setItems(prev => {
-      const next = prev.filter(item => item.id !== id);
-      persist(next);
+    setItems((prev) => {
+      const next = prev.map((item) => ({
+        ...item,
+        completed: false,
+        completedAt: undefined,
+      }));
+      updateTodayHistory(next);
       return next;
     });
-  }, [persist]);
 
-  const resetDaily = useCallback(() => {
-    setItems(prev => {
-      const next = prev.map(item => ({ ...item, completed: false, completedAt: undefined }));
-      persist(next);
-      return next;
-    });
-  }, [persist]);
+    await supabase
+      .from("routines")
+      .update({ completed: false, completed_at: null })
+      .eq("user_id", user.id);
+  }, [updateTodayHistory]);
 
   return (
-    <RoutineContext.Provider value={{ items, history, addItem, toggleItem, editItem, deleteItem, resetDaily }}>
+    <RoutineContext.Provider
+      value={{
+        items,
+        history,
+        loading,
+        addItem,
+        toggleItem,
+        editItem,
+        deleteItem,
+        resetDaily,
+      }}
+    >
       {children}
     </RoutineContext.Provider>
   );
@@ -133,6 +255,6 @@ export function RoutineProvider({ children }: { children: React.ReactNode }) {
 
 export function useRoutine(): RoutineStore {
   const ctx = useContext(RoutineContext);
-  if (!ctx) throw new Error('useRoutine must be used within RoutineProvider');
+  if (!ctx) throw new Error("useRoutine must be used within RoutineProvider");
   return ctx;
 }

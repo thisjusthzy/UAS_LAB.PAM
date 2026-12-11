@@ -1,51 +1,72 @@
 // Home Screen — Cozy Dreamscape Redesign
-import React, { useMemo } from 'react';
+import { CircularProgress } from "@/components/nightly/CircularProgress";
+import { MoonIllustration } from "@/components/nightly/MoonIllustration";
 import {
-  Animated,
+  CheckIcon,
+  ChevronRightIcon,
+  SparkleIcon,
+} from "@/components/nightly/NightlyIcons";
+import { NightSkyBackground } from "@/components/nightly/NightSkyBackground";
+import { C, F, R, S, shadow } from "@/constants/nightly-theme";
+import { useRoutine } from "@/store/routine-store";
+import { supabase } from "@/supabase";
+import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
+import { useMemo } from "react";
+import {
+  Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { C, F, R, S, shadow } from '@/constants/nightly-theme';
-import { useRoutine } from '@/store/routine-store';
-import { NightSkyBackground } from '@/components/nightly/NightSkyBackground';
-import { CircularProgress } from '@/components/nightly/CircularProgress';
-import { MoonIllustration } from '@/components/nightly/MoonIllustration';
-import {
-  BellIcon, ChevronRightIcon, CheckIcon, SparkleIcon,
-} from '@/components/nightly/NightlyIcons';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
-  if (hour >= 20) return 'Good evening,';
-  if (hour >= 17) return 'Good evening,';
-  if (hour >= 12) return 'Good afternoon,';
-  return 'Good morning,';
+  if (hour >= 20) return "Good evening,";
+  if (hour >= 17) return "Good evening,";
+  if (hour >= 12) return "Good afternoon,";
+  return "Good morning,";
 }
 
 function getMotivationalTag(pct: number): string {
-  if (pct === 100) return 'Your night is complete. Well done!';
-  if (pct >= 60)   return 'Your night is unfolding beautifully.';
-  if (pct > 0)     return 'Every step takes you closer to rest.';
-  return 'Slow down. Breathe. Make tonight yours.';
+  if (pct === 100) return "Your night is complete. Well done!";
+  if (pct >= 60) return "Your night is unfolding beautifully.";
+  if (pct > 0) return "Every step takes you closer to rest.";
+  return "Slow down. Breathe. Make tonight yours.";
 }
 
 export default function HomeScreen() {
   const { items } = useRoutine();
-  const completed = items.filter(i => i.completed).length;
+  const completed = items.filter((i) => i.completed).length;
   const total = items.length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
   const preview = items.slice(0, 4);
   const greeting = useMemo(() => getGreeting(), []);
 
+  const handleLogout = async () => {
+    if (Platform.OS === "web") {
+      if (window.confirm("Keluar dari akun (Logout)?")) {
+        await supabase.auth.signOut();
+      }
+    } else {
+      Alert.alert("Logout", "Keluar dari akun?", [
+        { text: "Batal", style: "cancel" },
+        {
+          text: "Keluar",
+          style: "destructive",
+          onPress: () => supabase.auth.signOut(),
+        },
+      ]);
+    }
+  };
+
   return (
     <NightSkyBackground>
-      <SafeAreaView style={s.safe} edges={['top']}>
+      <SafeAreaView style={s.safe} edges={["top"]}>
         <ScrollView
           contentContainerStyle={s.scroll}
           showsVerticalScrollIndicator={false}
@@ -56,8 +77,23 @@ export default function HomeScreen() {
               <SparkleIcon size={16} color={C.lavender} strokeWidth={1.5} />
               <Text style={s.logoText}>NIGHTLY</Text>
             </View>
-            <TouchableOpacity style={s.iconPill} activeOpacity={0.7}>
-              <BellIcon size={19} color={C.textSoft} strokeWidth={1.6} />
+            <TouchableOpacity
+              onPress={handleLogout}
+              activeOpacity={0.7}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 7,
+                borderRadius: 20,
+                backgroundColor: "rgba(239, 68, 68, 0.15)",
+                borderWidth: 1,
+                borderColor: "rgba(239, 68, 68, 0.4)",
+              }}
+            >
+              <Text
+                style={{ color: "#F87171", fontSize: 12, fontWeight: "700" }}
+              >
+                Logout
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -68,7 +104,7 @@ export default function HomeScreen() {
               <Text style={s.greetLabel}>{greeting}</Text>
               <Text style={s.greetName}>Good night, Alyn!</Text>
               <Text style={s.greetSub}>
-                Slow down. Breathe.{'\n'}Make tonight yours.
+                Slow down. Breathe.{"\n"}Make tonight yours.
               </Text>
             </View>
 
@@ -92,11 +128,7 @@ export default function HomeScreen() {
 
             <View style={s.progressBody}>
               {/* Large dimensional ring */}
-              <CircularProgress
-                percentage={pct}
-                size={116}
-                strokeWidth={10}
-              />
+              <CircularProgress percentage={pct} size={116} strokeWidth={10} />
 
               {/* Right-side info */}
               <View style={s.progressInfo}>
@@ -110,7 +142,7 @@ export default function HomeScreen() {
                 {/* Slim progress bar */}
                 <View style={s.barTrack}>
                   <LinearGradient
-                    colors={['#EEE4FF', '#B98AF5', '#8B5CF6']}
+                    colors={["#EEE4FF", "#B98AF5", "#8B5CF6"]}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={[s.barFill, { width: `${pct}%` as any }]}
@@ -125,7 +157,10 @@ export default function HomeScreen() {
           {/* ── Routine Preview ── */}
           <View style={s.sectionRow}>
             <Text style={s.sectionTitle}>Your Night Routine</Text>
-            <TouchableOpacity onPress={() => router.push('/routine')} activeOpacity={0.7}>
+            <TouchableOpacity
+              onPress={() => router.push("/routine")}
+              activeOpacity={0.7}
+            >
               <View style={s.seeAllRow}>
                 <Text style={s.seeAll}>See all</Text>
                 <ChevronRightIcon size={13} color={C.lavender} />
@@ -137,7 +172,9 @@ export default function HomeScreen() {
             <View style={s.cardHighlight} />
             {preview.length === 0 ? (
               <View style={s.emptyRoutine}>
-                <Text style={s.emptyText}>No activities yet — add some in Routine!</Text>
+                <Text style={s.emptyText}>
+                  No activities yet — add some in Routine!
+                </Text>
               </View>
             ) : (
               preview.map((item, idx) => (
@@ -150,7 +187,9 @@ export default function HomeScreen() {
                   ]}
                 >
                   <View style={[s.check, item.completed && s.checkDone]}>
-                    {item.completed && <CheckIcon size={11} color="#fff" strokeWidth={2.8} />}
+                    {item.completed && (
+                      <CheckIcon size={11} color="#fff" strokeWidth={2.8} />
+                    )}
                   </View>
                   <Text
                     style={[s.routineText, item.completed && s.routineTextDone]}
@@ -168,11 +207,13 @@ export default function HomeScreen() {
             )}
             {items.length > 4 && (
               <TouchableOpacity
-                onPress={() => router.push('/routine')}
+                onPress={() => router.push("/routine")}
                 activeOpacity={0.7}
                 style={s.moreRow}
               >
-                <Text style={s.moreText}>+{items.length - 4} more activities</Text>
+                <Text style={s.moreText}>
+                  +{items.length - 4} more activities
+                </Text>
                 <ChevronRightIcon size={12} color={C.lavender} />
               </TouchableOpacity>
             )}
@@ -181,18 +222,22 @@ export default function HomeScreen() {
           {/* ── CTA Button ── */}
           <TouchableOpacity
             activeOpacity={0.88}
-            onPress={() => router.push('/routine')}
+            onPress={() => router.push("/routine")}
             style={s.ctaWrap}
           >
             <LinearGradient
-              colors={['#C4A2FF', '#9B6BE8', '#7C3FD6']}
+              colors={["#C4A2FF", "#9B6BE8", "#7C3FD6"]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={s.ctaBtn}
             >
               {/* Inner top highlight */}
               <View style={s.ctaHighlight} />
-              <SparkleIcon size={17} color="rgba(255,255,255,0.90)" strokeWidth={1.6} />
+              <SparkleIcon
+                size={17}
+                color="rgba(255,255,255,0.90)"
+                strokeWidth={1.6}
+              />
               <Text style={s.ctaText}>Start My Night</Text>
             </LinearGradient>
             {/* Button glow */}
@@ -215,20 +260,20 @@ const s = StyleSheet.create({
 
   // Header
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: S.xl,
   },
   logoRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: S.xs,
   },
   logoText: {
     color: C.textPrimary,
     fontSize: F.sm,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: 3.0,
   },
   iconPill: {
@@ -236,18 +281,18 @@ const s = StyleSheet.create({
     height: 38,
     borderRadius: R.full,
     backgroundColor: C.bgCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.18)',
+    borderColor: "rgba(185,138,245,0.18)",
     ...shadow.cardSm,
   },
 
   // Hero
   hero: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     marginBottom: S.lg,
     paddingRight: 0,
   },
@@ -258,14 +303,14 @@ const s = StyleSheet.create({
   greetLabel: {
     color: C.textMuted,
     fontSize: F.sm,
-    fontWeight: '500',
+    fontWeight: "500",
     marginBottom: 2,
     letterSpacing: 0.2,
   },
   greetName: {
     color: C.textPrimary,
     fontSize: F.xxl,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: -0.8,
     lineHeight: 36,
     marginBottom: S.sm,
@@ -273,7 +318,7 @@ const s = StyleSheet.create({
   greetSub: {
     color: C.lavender,
     fontSize: F.sm,
-    fontWeight: '500',
+    fontWeight: "500",
     lineHeight: 20,
   },
   moonWrap: {
@@ -281,15 +326,15 @@ const s = StyleSheet.create({
     marginRight: -4,
   },
   moonGlow: {
-    position: 'absolute',
+    position: "absolute",
     bottom: -10,
     left: 10,
     right: 10,
     height: 20,
     borderRadius: R.full,
-    backgroundColor: 'rgba(185,138,245,0.18)',
+    backgroundColor: "rgba(185,138,245,0.18)",
     // blur approximation
-    shadowColor: '#B98AF5',
+    shadowColor: "#B98AF5",
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 14,
@@ -300,18 +345,18 @@ const s = StyleSheet.create({
     borderRadius: R.xl,
     backgroundColor: C.bgCard,
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.14)',
-    overflow: 'hidden',
+    borderColor: "rgba(185,138,245,0.14)",
+    overflow: "hidden",
     marginBottom: S.base,
     ...shadow.card,
   },
   cardHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: "rgba(255,255,255,0.08)",
   },
 
   // Progress Card
@@ -319,43 +364,48 @@ const s = StyleSheet.create({
     padding: S.base,
   },
   progressTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: S.base,
   },
   cardTitle: {
     color: C.textSoft,
     fontSize: F.base,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.1,
   },
   progressBody: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: S.base,
   },
   progressInfo: { flex: 1 },
-  statRow: { flexDirection: 'row', alignItems: 'baseline', marginBottom: 2 },
+  statRow: { flexDirection: "row", alignItems: "baseline", marginBottom: 2 },
   statBig: {
     color: C.textPrimary,
     fontSize: F.xxxl,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: -1.2,
   },
-  statSep: { color: C.textDim, fontSize: F.xl, fontWeight: '300', marginHorizontal: 2 },
-  statTotal: { color: C.textMuted, fontSize: F.xl, fontWeight: '500' },
+  statSep: {
+    color: C.textDim,
+    fontSize: F.xl,
+    fontWeight: "300",
+    marginHorizontal: 2,
+  },
+  statTotal: { color: C.textMuted, fontSize: F.xl, fontWeight: "500" },
   statLabel: {
     color: C.textMuted,
     fontSize: F.xs,
-    fontWeight: '500',
+    fontWeight: "500",
     marginBottom: S.sm,
   },
   barTrack: {
     height: 5,
-    backgroundColor: 'rgba(185,138,245,0.12)',
+    backgroundColor: "rgba(185,138,245,0.12)",
     borderRadius: R.full,
-    overflow: 'hidden',
+    overflow: "hidden",
     marginBottom: S.sm,
   },
   barFill: {
@@ -365,28 +415,28 @@ const s = StyleSheet.create({
   statHint: {
     color: C.lavenderSoft,
     fontSize: F.xs,
-    fontWeight: '500',
+    fontWeight: "500",
     lineHeight: 17,
   },
 
   // Section header
   sectionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: S.sm,
     paddingHorizontal: 2,
   },
   sectionTitle: {
     color: C.textSoft,
     fontSize: F.base,
-    fontWeight: '700',
+    fontWeight: "700",
   },
-  seeAllRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  seeAllRow: { flexDirection: "row", alignItems: "center", gap: 2 },
   seeAll: {
     color: C.lavender,
     fontSize: F.xs,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 
   // Routine Card
@@ -394,34 +444,34 @@ const s = StyleSheet.create({
     borderRadius: R.xl,
     backgroundColor: C.bgCard,
     borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.14)',
-    overflow: 'hidden',
+    borderColor: "rgba(185,138,245,0.14)",
+    overflow: "hidden",
     marginBottom: S.base,
     ...shadow.card,
   },
   emptyRoutine: {
     paddingVertical: S.xl,
     paddingHorizontal: S.base,
-    alignItems: 'center',
+    alignItems: "center",
   },
   emptyText: {
     color: C.textMuted,
     fontSize: F.sm,
-    textAlign: 'center',
+    textAlign: "center",
   },
   routineItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: S.base,
     paddingVertical: 13,
     gap: S.md,
   },
   routineItemBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(185,138,245,0.08)',
+    borderBottomColor: "rgba(185,138,245,0.08)",
   },
   routineItemDone: {
-    backgroundColor: 'rgba(140,100,220,0.10)',
+    backgroundColor: "rgba(140,100,220,0.10)",
   },
   check: {
     width: 24,
@@ -429,8 +479,8 @@ const s = StyleSheet.create({
     borderRadius: R.full,
     borderWidth: 1.5,
     borderColor: C.textDim,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
   checkDone: {
@@ -441,14 +491,14 @@ const s = StyleSheet.create({
     flex: 1,
     color: C.textPrimary,
     fontSize: F.base,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   routineTextDone: {
     color: C.textMuted,
-    textDecorationLine: 'line-through',
+    textDecorationLine: "line-through",
   },
   doneBadge: {
-    backgroundColor: 'rgba(185,138,245,0.16)',
+    backgroundColor: "rgba(185,138,245,0.16)",
     borderRadius: R.full,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -456,64 +506,64 @@ const s = StyleSheet.create({
   doneBadgeText: {
     color: C.lavender,
     fontSize: F.xxs,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.5,
   },
   moreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     paddingHorizontal: S.base,
     paddingVertical: 10,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(185,138,245,0.08)',
+    borderTopColor: "rgba(185,138,245,0.08)",
   },
   moreText: {
     color: C.lavender,
     fontSize: F.xs,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 
   // CTA
   ctaWrap: {
     marginBottom: S.base,
     borderRadius: R.xl,
-    overflow: 'visible',
+    overflow: "visible",
   },
   ctaBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: S.sm,
     paddingVertical: 17,
     borderRadius: R.xl,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   ctaHighlight: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: "rgba(255,255,255,0.22)",
   },
   ctaText: {
-    color: '#fff',
+    color: "#fff",
     fontSize: F.base,
-    fontWeight: '800',
+    fontWeight: "800",
     letterSpacing: 0.4,
   },
   ctaGlow: {
-    position: 'absolute',
+    position: "absolute",
     bottom: -6,
     left: 24,
     right: 24,
     height: 20,
     borderRadius: R.full,
-    backgroundColor: 'transparent',
-    shadowColor: '#9B6BE8',
+    backgroundColor: "transparent",
+    shadowColor: "#9B6BE8",
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.60,
+    shadowOpacity: 0.6,
     shadowRadius: 18,
     elevation: 0,
   },
