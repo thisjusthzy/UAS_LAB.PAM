@@ -46,7 +46,8 @@ export function RoutineProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<RoutineItem[]>([]);
   const [history, setHistory] = useState<DayRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const isSeedingRef = useRef(false);
+  const isSeedingRef = useRef<string | null>(null);
+  const activeUserIdRef = useRef<string | null>(null);
 
   const updateTodayHistory = useCallback((nextItems: RoutineItem[]) => {
     const today = new Date().toISOString().slice(0, 10);
@@ -67,9 +68,18 @@ export function RoutineProvider({ children }: { children: React.ReactNode }) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
+      activeUserIdRef.current = null;
+      isSeedingRef.current = null;
       setItems([]);
+      setHistory([]);
       setLoading(false);
       return;
+    }
+
+    if (activeUserIdRef.current !== user.id) {
+      activeUserIdRef.current = user.id;
+      setItems([]);
+      setHistory([]);
     }
 
     const { data, error } = await supabase
@@ -78,9 +88,14 @@ export function RoutineProvider({ children }: { children: React.ReactNode }) {
       .eq("user_id", user.id)
       .order("created_at", { ascending: true });
 
+    if (activeUserIdRef.current !== user.id) {
+      setLoading(false);
+      return;
+    }
+
     if (!error && data) {
-      if (data.length === 0 && !isSeedingRef.current) {
-        isSeedingRef.current = true;
+      if (data.length === 0 && isSeedingRef.current !== user.id) {
+        isSeedingRef.current = user.id;
         // Jika user baru pertama kali login, otomatis isi 5 aktivitas default
         const defaults = DEFAULT_TITLES.map((title) => ({
           user_id: user.id,

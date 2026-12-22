@@ -60,9 +60,6 @@ export function NightSkyBackground({ children }: { children?: React.ReactNode })
           <Ellipse cx="195" cy="844" rx="230" ry="180" fill="url(#ambientB)" />
 
           <Ellipse cx="285" cy="102" rx="155" ry="140" fill="url(#moonHalo)" />
-          <Circle cx="285" cy="102" r="68" fill="url(#moonFace)" />
-          <Circle cx="314" cy="88"  r="56" fill="#09061A" />
-          <Circle cx="285" cy="102" r="68" fill="url(#moonRim)" />
 
           {[
             [38,  44,  1.5, 0.80], [112, 28,  1.1, 0.60], [174, 60,  0.8, 0.42],

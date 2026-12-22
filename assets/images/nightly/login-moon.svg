@@ -1,0 +1,16 @@
+<svg width="110" height="110" viewBox="0 0 110 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="lmGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+      <stop offset="40%" stop-color="#C9A8FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#7B4FD6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lmBody" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="60%" stop-color="#F0E4FF"/>
+      <stop offset="100%" stop-color="#C4A2FF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="55" cy="55" r="52" fill="url(#lmGlow)"/>
+  <path d="M58 26C42 26 29 39 29 55C29 71 42 84 58 84C67 84 75 80 81 74C76 76 72 76 67 75C52 73 41 60 43 46C44 37 50 30 58 26Z" fill="url(#lmBody)"/>
+</svg>

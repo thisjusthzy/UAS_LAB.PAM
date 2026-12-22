@@ -1,0 +1,26 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="scHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8B63DE" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#3C2375" stop-opacity="0.16"/>
+    </radialGradient>
+    <radialGradient id="scMoonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.68"/>
+      <stop offset="50%" stop-color="#C8A6FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#9A6CEB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scCushion" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6A48B8"/>
+      <stop offset="100%" stop-color="#38226E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="102" fill="url(#scHalo)"/>
+  <circle cx="88" cy="76" r="44" fill="url(#scMoonGlow)"/>
+  <path d="M90 50C75 50 63 62 63 77C63 92 75 104 90 104C98 104 105 101 110 95C106 97 102 97 98 96C84 94 74 82 76 69C77 60 83 53 91 50Z" fill="#FFF9FF"/>
+  <ellipse cx="122" cy="144" rx="54" ry="18" fill="url(#scCushion)"/>
+  <path d="M88 142C88 124 105 114 128 114C146 114 159 124 159 138C159 147 151 151 140 151H104C94 151 88 148 88 142Z" fill="#130926"/>
+  <path d="M100 124L103 111L112 119L122 111L122 124Z" fill="#130926"/>
+  <path d="M104 134C106 136 109 136 111 134" stroke="#BFA4EC" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M114 134C116 136 119 136 121 134" stroke="#BFA4EC" stroke-width="1.3" stroke-linecap="round"/>
+  <path d="M148 144C157 146 164 140 163 132" stroke="#130926" stroke-width="5" stroke-linecap="round"/>
+</svg>

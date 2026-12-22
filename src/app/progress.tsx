@@ -1,7 +1,8 @@
 // Progress Screen — Cozy Dreamscape Redesign
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { LIQUID_CONTENT_CLEARANCE } from '@/components/nightly/ui/LiquidBulgeTabBar';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, LinearGradient as SvgGrad, Rect, Stop, Text as SvgText, Circle } from 'react-native-svg';
 import { C, F, R, S, shadow } from '@/constants/nightly-theme';
@@ -246,6 +247,7 @@ const hr = StyleSheet.create({
 
 // ── Progress Screen ───────────────────────────────────────────────────
 export default function ProgressScreen() {
+  const insets = useSafeAreaInsets();
   const { items, history } = useRoutine();
   const today = new Date().toISOString().slice(0, 10);
 
@@ -387,7 +389,7 @@ export default function ProgressScreen() {
             </View>
           </View>
 
-          <View style={{ height: 110 }} />
+          <View style={{ height: insets.bottom + LIQUID_CONTENT_CLEARANCE }} />
         </ScrollView>
       </SafeAreaView>
     </NightSkyBackground>

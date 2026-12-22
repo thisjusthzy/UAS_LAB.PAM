@@ -7,22 +7,22 @@ import {
   SparkleIcon,
 } from "@/components/nightly/NightlyIcons";
 import { NightSkyBackground } from "@/components/nightly/NightSkyBackground";
+import { ProfileAvatar } from "@/components/nightly/ui/ProfileAvatar";
 import { C, F, R, S, shadow } from "@/constants/nightly-theme";
+import { useUserProfile } from "@/store/profile-store";
 import { useRoutine } from "@/store/routine-store";
-import { supabase } from "@/supabase";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useMemo } from "react";
 import {
-  Alert,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { LIQUID_CONTENT_CLEARANCE } from "@/components/nightly/ui/LiquidBulgeTabBar";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -40,29 +40,15 @@ function getMotivationalTag(pct: number): string {
 }
 
 export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
   const { items } = useRoutine();
+  const { nickname, avatarUri } = useUserProfile();
   const completed = items.filter((i) => i.completed).length;
   const total = items.length;
   const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
   const preview = items.slice(0, 4);
   const greeting = useMemo(() => getGreeting(), []);
-
-  const handleLogout = async () => {
-    if (Platform.OS === "web") {
-      if (window.confirm("Keluar dari akun (Logout)?")) {
-        await supabase.auth.signOut();
-      }
-    } else {
-      Alert.alert("Logout", "Keluar dari akun?", [
-        { text: "Batal", style: "cancel" },
-        {
-          text: "Keluar",
-          style: "destructive",
-          onPress: () => supabase.auth.signOut(),
-        },
-      ]);
-    }
-  };
+  const greetingTitle = nickname ? `Good night, ${nickname}!` : "Good night!";
 
   return (
     <NightSkyBackground>
@@ -78,22 +64,18 @@ export default function HomeScreen() {
               <Text style={s.logoText}>NIGHTLY</Text>
             </View>
             <TouchableOpacity
-              onPress={handleLogout}
-              activeOpacity={0.7}
-              style={{
-                paddingHorizontal: 14,
-                paddingVertical: 7,
-                borderRadius: 20,
-                backgroundColor: "rgba(239, 68, 68, 0.15)",
-                borderWidth: 1,
-                borderColor: "rgba(239, 68, 68, 0.4)",
-              }}
+              onPress={() => router.push("/profile")}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+              hitSlop={6}
             >
-              <Text
-                style={{ color: "#F87171", fontSize: 12, fontWeight: "700" }}
-              >
-                Logout
-              </Text>
+              <ProfileAvatar
+                key={avatarUri ?? "default"}
+                uri={avatarUri}
+                size={48}
+                borderWidth={2}
+              />
             </TouchableOpacity>
           </View>
 
@@ -102,17 +84,21 @@ export default function HomeScreen() {
             {/* Text block */}
             <View style={s.heroText}>
               <Text style={s.greetLabel}>{greeting}</Text>
-              <Text style={s.greetName}>Good night, Alyn!</Text>
+              <Text
+                style={s.greetName}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
+                {greetingTitle}
+              </Text>
               <Text style={s.greetSub}>
                 Slow down. Breathe.{"\n"}Make tonight yours.
               </Text>
             </View>
 
-            {/* Floating moon — slightly overlapping */}
-            <View style={s.moonWrap}>
-              <MoonIllustration size={118} />
-              {/* Soft glow under moon */}
-              <View style={s.moonGlow} />
+            {/* Floating moon — clean without empty glow box */}
+            <View style={s.moonWrap} pointerEvents="none">
+              <MoonIllustration size={98} />
             </View>
           </View>
 
@@ -122,7 +108,7 @@ export default function HomeScreen() {
             <View style={s.cardHighlight} />
 
             <View style={s.progressTop}>
-              <Text style={s.cardTitle}>Tonight's Progress</Text>
+              <Text style={s.cardTitle}>Tonight&apos;s Progress</Text>
               <SparkleIcon size={15} color={C.lavender} strokeWidth={1.4} />
             </View>
 
@@ -240,11 +226,9 @@ export default function HomeScreen() {
               />
               <Text style={s.ctaText}>Start My Night</Text>
             </LinearGradient>
-            {/* Button glow */}
-            <View style={s.ctaGlow} />
           </TouchableOpacity>
 
-          <View style={{ height: 110 }} />
+          <View style={{ height: insets.bottom + LIQUID_CONTENT_CLEARANCE }} />
         </ScrollView>
       </SafeAreaView>
     </NightSkyBackground>
@@ -291,14 +275,15 @@ const s = StyleSheet.create({
   // Hero
   hero: {
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
     justifyContent: "space-between",
     marginBottom: S.lg,
-    paddingRight: 0,
+    gap: S.sm,
   },
   heroText: {
     flex: 1,
     paddingTop: S.xs,
+    minWidth: 0,
   },
   greetLabel: {
     color: C.textMuted,
@@ -322,22 +307,9 @@ const s = StyleSheet.create({
     lineHeight: 20,
   },
   moonWrap: {
-    marginTop: -12,
+    marginTop: 2,
     marginRight: -4,
-  },
-  moonGlow: {
-    position: "absolute",
-    bottom: -10,
-    left: 10,
-    right: 10,
-    height: 20,
-    borderRadius: R.full,
-    backgroundColor: "rgba(185,138,245,0.18)",
-    // blur approximation
-    shadowColor: "#B98AF5",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 14,
+    flexShrink: 0,
   },
 
   // Cards
@@ -528,7 +500,11 @@ const s = StyleSheet.create({
   ctaWrap: {
     marginBottom: S.base,
     borderRadius: R.xl,
-    overflow: "visible",
+    shadowColor: "#9B6BE8",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    elevation: 6,
   },
   ctaBtn: {
     flexDirection: "row",
@@ -552,19 +528,5 @@ const s = StyleSheet.create({
     fontSize: F.base,
     fontWeight: "800",
     letterSpacing: 0.4,
-  },
-  ctaGlow: {
-    position: "absolute",
-    bottom: -6,
-    left: 24,
-    right: 24,
-    height: 20,
-    borderRadius: R.full,
-    backgroundColor: "transparent",
-    shadowColor: "#9B6BE8",
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 18,
-    elevation: 0,
   },
 });

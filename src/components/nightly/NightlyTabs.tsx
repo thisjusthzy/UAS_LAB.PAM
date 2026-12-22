@@ -1,92 +1,54 @@
-// NightlyTabs — premium floating bottom navigation (Expo Router native approach)
-import React from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
-import { Tabs } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { C, F, R, S } from '@/constants/nightly-theme';
+// NightlyTabs — Liquid bulge floating bottom navigation
 import { HomeIcon, ProgressIcon, RoutineIcon } from '@/components/nightly/NightlyIcons';
+import { LiquidBulgeTabBar } from '@/components/nightly/ui/LiquidBulgeTabBar';
+import { C } from '@/constants/nightly-theme';
+import { Tabs } from 'expo-router';
+import React from 'react';
 
-// Floating bar background — rendered as tabBarBackground
-function FloatingBackground() {
-  return (
-    <View style={bg.wrap} pointerEvents="none">
-      <View style={bg.bar} />
-    </View>
-  );
-}
-
-const bg = StyleSheet.create({
-  wrap: {
-    ...StyleSheet.absoluteFill,
-    justifyContent: 'flex-end',
-    paddingHorizontal: S.lg,
-    paddingBottom: 0,
-  },
-  bar: {
-    backgroundColor: C.bgCard,
-    borderRadius: R.xl,
-    borderWidth: 1,
-    borderColor: 'rgba(185,138,245,0.18)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.40,
-    shadowRadius: 24,
-    elevation: 20,
-    ...StyleSheet.absoluteFill,
-    marginHorizontal: S.lg,
-    marginVertical: S.sm,
-  },
-});
+const VISIBLE_TABS = ['index', 'routine', 'progress'] as const;
 
 export default function NightlyTabs() {
-  const insets = useSafeAreaInsets();
-  const tabBarHeight = 62 + insets.bottom;
-
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-
-        // ── Tab bar container ──────────────────────────────────────
-        tabBarStyle: {
-          backgroundColor: 'transparent',
-          borderTopWidth: 0,
-          elevation: 0,
-          shadowOpacity: 0,
-          height: tabBarHeight,
-          paddingBottom: insets.bottom + 6,
-          paddingTop: 8,
-          paddingHorizontal: S.lg,
-          position: 'absolute',
-        },
-        tabBarBackground: () => <FloatingBackground />,
-
-        // ── Colors ───────────────────────────────────────────────
-        tabBarActiveTintColor: C.lavenderSoft,
-        tabBarInactiveTintColor: C.textDim,
-
-        // ── Label ────────────────────────────────────────────────
-        tabBarLabelStyle: {
-          fontSize: F.xxs,
-          fontWeight: '700',
-          letterSpacing: 0.3,
-          marginTop: 1,
-        },
-        tabBarItemStyle: {
-          gap: 2,
-          borderRadius: R.md,
-        },
-
-        // ── Active indicator pill ─────────────────────────────────
-        tabBarActiveBackgroundColor: 'rgba(185,138,245,0.14)',
+        sceneStyle: { backgroundColor: C.bg },
       }}
+      tabBar={(props) => (
+        <LiquidBulgeTabBar
+          state={props.state}
+          descriptors={props.descriptors}
+          insets={props.insets}
+          visibleRouteNames={VISIBLE_TABS}
+          onTabPress={(routeKey, focused) => {
+            const event = props.emitter.emit({
+              type: 'tabPress',
+              target: routeKey,
+              canPreventDefault: true,
+            });
+            if (!focused && !event.defaultPrevented) {
+              props.navigateToTab(routeKey);
+            }
+          }}
+          onTabLongPress={(routeKey) => {
+            props.emitter.emit({
+              type: 'tabLongPress',
+              target: routeKey,
+            });
+          }}
+        />
+      )}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color }) => (
-            <HomeIcon size={21} color={color ?? C.textDim} strokeWidth={1.75} />
+          tabBarIcon: ({ color, size }) => (
+            <HomeIcon
+              size={size}
+              color={typeof color === 'string' ? color : C.textDim}
+              strokeWidth={1.9}
+            />
           ),
         }}
       />
@@ -94,8 +56,12 @@ export default function NightlyTabs() {
         name="routine"
         options={{
           title: 'Routine',
-          tabBarIcon: ({ color }) => (
-            <RoutineIcon size={21} color={color ?? C.textDim} strokeWidth={1.75} />
+          tabBarIcon: ({ color, size }) => (
+            <RoutineIcon
+              size={size}
+              color={typeof color === 'string' ? color : C.textDim}
+              strokeWidth={1.9}
+            />
           ),
         }}
       />
@@ -103,13 +69,25 @@ export default function NightlyTabs() {
         name="progress"
         options={{
           title: 'Progress',
-          tabBarIcon: ({ color }) => (
-            <ProgressIcon size={21} color={color ?? C.textDim} strokeWidth={1.75} />
+          tabBarIcon: ({ color, size }) => (
+            <ProgressIcon
+              size={size}
+              color={typeof color === 'string' ? color : C.textDim}
+              strokeWidth={1.9}
+            />
           ),
         }}
       />
-      {/* Hidden screens */}
+      {/* Secondary screens: kept declared without `href: null` because Expo Router SDK 58
+          auto-redirects focused `href: null` tabs back to `index` via useVisibleTabsWithRedirect.
+          LiquidBulgeTabBar uses `visibleRouteNames` to keep them out of the bar and hide the bar when active. */}
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="edit-profile" options={{ title: 'Edit Profile' }} />
+      <Tabs.Screen name="reminders" options={{ title: 'Reminders' }} />
+      <Tabs.Screen name="bedtime-goal" options={{ title: 'Bedtime Goal' }} />
+      <Tabs.Screen name="help-support" options={{ title: 'Help & Support' }} />
       <Tabs.Screen name="explore" options={{ href: null }} />
+      <Tabs.Screen name="(auth)" options={{ href: null }} />
     </Tabs>
   );
 }

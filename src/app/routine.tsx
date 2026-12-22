@@ -25,7 +25,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { LIQUID_CONTENT_CLEARANCE, LIQUID_TAB_TOTAL_HEIGHT } from "@/components/nightly/ui/LiquidBulgeTabBar";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 // ── Edit/Add Bottom Sheet Modal ──────────────────────────────────────
 interface EditModalProps {
@@ -214,6 +215,7 @@ function RoutineCard({ item }: { item: RoutineItem }) {
 
 // ── Routine Screen ────────────────────────────────────────────────────
 export default function RoutineScreen() {
+  const insets = useSafeAreaInsets();
   const { items } = useRoutine();
   const { addItem } = useRoutine();
   const [addModal, setAddModal] = useState(false);
@@ -281,7 +283,10 @@ export default function RoutineScreen() {
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <RoutineCard item={item} />}
-          contentContainerStyle={s.list}
+          contentContainerStyle={[
+            s.list,
+            { paddingBottom: insets.bottom + LIQUID_CONTENT_CLEARANCE + 68 },
+          ]}
           showsVerticalScrollIndicator={false}
           ItemSeparatorComponent={() => <View style={{ height: S.sm }} />}
           ListEmptyComponent={
@@ -301,7 +306,7 @@ export default function RoutineScreen() {
         <TouchableOpacity
           onPress={() => setAddModal(true)}
           activeOpacity={0.88}
-          style={s.fabWrap}
+          style={[s.fabWrap, { bottom: insets.bottom + LIQUID_TAB_TOTAL_HEIGHT + 8 }]}
         >
           <LinearGradient
             colors={["#C4A2FF", "#9B6BE8", "#7C3FD6"]}
