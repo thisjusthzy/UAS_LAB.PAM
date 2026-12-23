@@ -1,0 +1,17 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="trHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8B63DE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3C2375" stop-opacity="0.14"/>
+    </radialGradient>
+    <linearGradient id="trArc" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0E5FF"/>
+      <stop offset="50%" stop-color="#C8A2FF"/>
+      <stop offset="100%" stop-color="#8C5CE8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="102" fill="url(#trHalo)"/>
+  <circle cx="120" cy="120" r="68" stroke="rgba(212,184,255,0.2)" stroke-width="10"/>
+  <circle cx="120" cy="120" r="68" stroke="url(#trArc)" stroke-width="10" stroke-linecap="round" stroke-dasharray="320 428" transform="rotate(-90 120 120)"/>
+  <circle cx="120" cy="120" r="54" fill="rgba(39,24,74,0.68)"/>
+</svg>

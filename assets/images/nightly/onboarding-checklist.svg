@@ -1,0 +1,33 @@
+<svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="clHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8B63DE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#3C2375" stop-opacity="0.16"/>
+    </radialGradient>
+    <radialGradient id="clMoonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#C9A8FF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#9A6CEB" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="clCard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4A3282"/>
+      <stop offset="100%" stop-color="#2D1C59"/>
+    </linearGradient>
+    <linearGradient id="clCheck" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4D2FF"/>
+      <stop offset="100%" stop-color="#9B70EC"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="102" fill="url(#clHalo)"/>
+  <circle cx="152" cy="70" r="46" fill="url(#clMoonGlow)"/>
+  <path d="M150 42C134 42 121 55 121 71C121 87 134 100 150 100C158 100 165 97 170 91C166 93 162 93 158 92C144 90 134 78 136 64C137 54 143 46 152 42Z" fill="#FFF7FF"/>
+  <rect x="46" y="74" width="148" height="106" rx="18" fill="url(#clCard)" stroke="rgba(220,198,255,0.28)" stroke-width="1.2"/>
+  <circle cx="72" cy="100" r="10" fill="url(#clCheck)"/>
+  <path d="M67.5 100L70.6 103.2L76.6 97" stroke="#1E1138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="92" y="96" width="80" height="8" rx="4" fill="#E8DDFF"/>
+  <circle cx="72" cy="128" r="10" fill="url(#clCheck)"/>
+  <path d="M67.5 128L70.6 131.2L76.6 125" stroke="#1E1138" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="92" y="124" width="60" height="8" rx="4" fill="#CBB8EE"/>
+  <circle cx="72" cy="156" r="9.2" stroke="#CBB8EE" stroke-width="1.8" stroke-opacity="0.72"/>
+  <rect x="92" y="152" width="44" height="8" rx="4" fill="#7D62B5" opacity="0.65"/>
+</svg>

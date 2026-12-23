@@ -1,0 +1,20 @@
+<svg width="390" height="150" viewBox="0 0 390 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="cloudBackG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5D3BA8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#351E6E" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="cloudMidG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#724DC4" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#3E247E" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="cloudFrontG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8E67DE" stop-opacity="0.62"/>
+      <stop offset="55%" stop-color="#5E3CA8" stop-opacity="0.84"/>
+      <stop offset="100%" stop-color="#432985" stop-opacity="0.96"/>
+    </linearGradient>
+  </defs>
+  <path d="M-10 150L-10 88C18 58 64 56 96 76C122 44 176 40 212 68C242 48 288 46 318 72C344 50 378 56 400 80L400 150Z" fill="url(#cloudBackG)"/>
+  <path d="M-10 150L-10 104C24 76 74 82 108 98C148 66 206 66 244 96C282 70 338 72 372 98C384 94 394 94 400 98L400 150Z" fill="url(#cloudMidG)"/>
+  <path d="M-10 150L-10 116C32 98 80 104 116 122C154 88 228 84 274 116C314 96 364 100 400 122L400 150Z" fill="url(#cloudFrontG)"/>
+</svg>
